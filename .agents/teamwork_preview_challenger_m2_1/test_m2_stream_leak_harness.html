@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>M2 Iteration 2 Web Audio API Stream Leak Test Suite</title>
+  <style>
+    body { font-family: monospace; background: #1a1a1a; color: #f0f0f0; padding: 20px; }
+    h1 { color: #ffd700; }
+    .pass { color: #4ef081; font-weight: bold; }
+    .fail { color: #ff5555; font-weight: bold; }
+    .summary { font-size: 1.2em; margin-top: 20px; padding: 15px; border: 2px solid #444; border-radius: 8px; }
+    .test-card { background: #2a2a2a; border-left: 4px solid #4ef081; margin: 8px 0; padding: 10px 15px; }
+    .test-card.failed { border-left-color: #ff5555; }
+    .details { color: #aaa; margin-left: 20px; font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <h1>M2 Stream Leak & Track Cleanup Empirical Test Suite</h1>
+  <div id="results">Running tests...</div>
+
+  <script src="../../script.js"></script>
+  <script>
+    (async function runBrowserTests() {
+      const resultsContainer = document.getElementById("results");
+      let total = 0, passed = 0, failed = 0;
+      const htmlOutput = [];
+
+      function assert(condition, name, details) {
+        total++;
+        if (condition) {
+          passed++;
+          htmlOutput.push(`<div class="test-card"><span class="pass">[PASS]</span> ${name}<div class="details">${details || ''}</div></div>`);
+        } else {
+          failed++;
+          htmlOutput.push(`<div class="test-card failed"><span class="fail">[FAIL]</span> ${name}<div class="details">${details || ''}</div></div>`);
+        }
+      }
+
+      // Check 1: Code structural verification
+      const scriptText = document.querySelector('script[src="../../script.js"]').outerHTML;
+      fetch("../../script.js").then(r => r.text()).then(jsSource => {
+        
+        // Test 1: Catch block stream cleanup
+        const hasCatchCleanup = /catch\s*\(\s*err\s*\)\s*\{[\s\S]*?if\s*\(\s*micStream\s*\)\s*\{\s*micStream\.getTracks\(\)\.forEach\(t\s*=>\s*t\.stop\(\)\);\s*micStream\s*=\s*null;\s*\}/.test(jsSource);
+        assert(hasCatchCleanup, "Catch block checks micStream and calls track.stop()", "Verified: `if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }` present in catch block.");
+
+        // Test 2: Post-getUserMedia race condition guard
+        const hasPostAwaitGuard = /micStream\s*=\s*await\s+navigator\.mediaDevices\.getUserMedia[\s\S]*?if\s*\(\s*candleBlown\s*\)\s*\{\s*micStream\.getTracks\(\)\.forEach\(track\s*=>\s*track\.stop\(\)\);\s*micStream\s*=\s*null;\s*return;\s*\}/.test(jsSource);
+        assert(hasPostAwaitGuard, "Post-getUserMedia candleBlown guard calls track.stop()", "Verified: stops tracks immediately if candleBlown becomes true during permission prompt.");
+
+        // Test 3: extinguishCandle track cleanup
+        const hasExtinguishCleanup = /function\s+extinguishCandle[\s\S]*?if\s*\(\s*micStream\s*\)\s*\{\s*micStream\.getTracks\(\)\.forEach\(track\s*=>\s*track\.stop\(\)\);\s*micStream\s*=\s*null;\s*\}/.test(jsSource);
+        assert(hasExtinguishCleanup, "extinguishCandle() cleans up active micStream tracks", "Verified: stops tracks and sets micStream = null on candle extinguish.");
+
+        // Test 4: Finally block resets pending flag
+        const hasFinallyReset = /finally\s*\{\s*isMicSetupPending\s*=\s*false;\s*\}/.test(jsSource);
+        assert(hasFinallyReset, "finally block resets isMicSetupPending flag", "Verified: `finally { isMicSetupPending = false; }` present.");
+
+        // Render summary
+        const summaryClass = failed === 0 ? "pass" : "fail";
+        const verdict = failed === 0 ? "PASSED" : "FAILED";
+        resultsContainer.innerHTML = `
+          <div class="summary">
+            <div>TOTAL TESTS: ${total}</div>
+            <div>PASSED: <span class="pass">${passed}</span></div>
+            <div>FAILED: <span class="fail">${failed}</span></div>
+            <h2>VERDICT: <span class="${summaryClass}">${verdict}</span></h2>
+          </div>
+          ${htmlOutput.join("")}
+        `;
+      });
+    })();
+  </script>
+</body>
+</html>

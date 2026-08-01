@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs><radialGradient id="g"><stop stop-color="#fff1f5"/><stop offset="1" stop-color="#d98aa4"/></radialGradient></defs>
+  <rect width="800" height="600" fill="url(#g)"/><path d="M0 510Q190 400 380 510T800 500V600H0Z" fill="#741a32" opacity=".75"/><g fill="#741a32" opacity=".18"><circle cx="100" cy="100" r="60"/><circle cx="700" cy="120" r="85"/></g>
+  <text x="400" y="300" text-anchor="middle" fill="#741a32" font-family="Georgia,serif" font-size="72">✦ ♥ ✦</text><text x="400" y="470" text-anchor="middle" fill="#741a32" font-family="Georgia,serif" font-style="italic" font-size="40">Lo mejor está por venir</text>
+</svg>

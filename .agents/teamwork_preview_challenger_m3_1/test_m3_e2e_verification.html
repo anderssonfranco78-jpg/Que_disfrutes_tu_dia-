@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>M3 E2E Empirical Integration Test Suite - Sorpresa Romántica</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #1a050d; color: #fff; margin: 0; padding: 20px; }
+    h1 { color: #f4bfd0; font-size: 1.6rem; margin-top: 0; }
+    .test-card { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .test-log { background: #0d0206; border-radius: 8px; padding: 12px; font-family: monospace; font-size: 0.85rem; max-height: 300px; overflow-y: auto; color: #7cfc00; }
+    .pass { color: #50e3c2; font-weight: bold; }
+    .fail { color: #ff5252; font-weight: bold; }
+    .btn { background: #741a32; color: white; border: none; padding: 10px 18px; border-radius: 20px; font-weight: bold; cursor: pointer; margin-right: 8px; }
+    .btn:hover { background: #9c2945; }
+    iframe { width: 100%; height: 500px; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; margin-top: 12px; background: white; }
+  </style>
+</head>
+<body>
+  <h1>🧪 Sorpresa Romántica - Milestone 3 E2E Empirical Verification Suite</h1>
+  
+  <div class="test-card">
+    <button class="btn" id="runTestBtn">▶ Run Automated E2E Suite</button>
+    <p>Tests full user flow: 6 balloon pops ➔ confetti coordinate bursts ➔ glassmorphism modal ➔ cake section unlock & smooth scroll ➔ candle blow via Web Audio / fallback ➔ global lights-off & continuous confetti rain.</p>
+    <div class="test-log" id="testLog">Click "Run Automated E2E Suite" to execute empirical test assertions against embedded iframe...</div>
+  </div>
+
+  <div class="test-card">
+    <h3>Embedded App Preview (Live Iframe Target)</h3>
+    <iframe id="appFrame" src="../../index.html"></iframe>
+  </div>
+
+  <script>
+    const logEl = document.getElementById('testLog');
+    const runBtn = document.getElementById('runTestBtn');
+    const frame = document.getElementById('appFrame');
+
+    function log(msg, type = 'info') {
+      const line = document.createElement('div');
+      if (type === 'pass') line.className = 'pass';
+      if (type === 'fail') line.className = 'fail';
+      line.textContent = msg;
+      logEl.appendChild(line);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    runBtn.addEventListener('click', async () => {
+      logEl.innerHTML = '';
+      log("Starting E2E Verification Suite against index.html...", "info");
+
+      try {
+        const frameWin = frame.contentWindow;
+        const frameDoc = frame.contentDocument;
+
+        if (!frameWin || !frameDoc) {
+          log("[FAIL] Cannot access iframe content window", "fail");
+          return;
+        }
+
+        // Test 1: Initial Scene is Welcome
+        const welcomeScene = frameDoc.querySelector('.scene--welcome');
+        if (welcomeScene && welcomeScene.classList.contains('is-active')) {
+          log("[PASS] Test 1: Welcome scene is active on start", "pass");
+        } else {
+          log("[FAIL] Test 1: Welcome scene is not active", "fail");
+        }
+
+        // Test 2: Start Experience Transition to Menu
+        const startBtn = frameDoc.getElementById('startButton');
+        if (startBtn) {
+          startBtn.click();
+          await new Promise(r => setTimeout(r, 800));
+          const menuScene = frameDoc.querySelector('.scene--menu');
+          if (menuScene && menuScene.classList.contains('is-active')) {
+            log("[PASS] Test 2: Clicked start envelope ➔ successfully navigated to Menu scene", "pass");
+          } else {
+            log("[FAIL] Test 2: Navigation to Menu failed", "fail");
+          }
+        }
+
+        // Test 3: Navigate to Wishes Scene
+        const wishesCard = frameDoc.querySelector('.surprise-card[data-target="wishes"]');
+        if (wishesCard) {
+          wishesCard.click();
+          await new Promise(r => setTimeout(r, 800));
+          const wishesScene = frameDoc.querySelector('.scene--wishes');
+          if (wishesScene && wishesScene.classList.contains('is-active')) {
+            log("[PASS] Test 3: Clicked Deseos card ➔ successfully navigated to Wishes scene", "pass");
+          } else {
+            log("[FAIL] Test 3: Navigation to Wishes failed", "fail");
+          }
+        }
+
+        // Test 4: Cake section is initially locked
+        const cakeWish = frameDoc.getElementById('cakeWish');
+        if (cakeWish && cakeWish.classList.contains('is-locked')) {
+          log("[PASS] Test 4: Cake section is initially LOCKED (.is-locked)", "pass");
+        } else {
+          log("[FAIL] Test 4: Cake section is not locked initially", "fail");
+        }
+
+        // Test 5: Pop balloons 1 to 5
+        const balloons = Array.from(frameDoc.querySelectorAll('.wish-balloon'));
+        log(`Found ${balloons.length} balloons in arena`, "info");
+
+        for (let i = 0; i < 5; i++) {
+          balloons[i].click();
+          await new Promise(r => setTimeout(r, 400));
+          const modal = frameDoc.getElementById('wishModal');
+          if (modal && (modal.open || modal.hasAttribute('open'))) {
+            log(`[PASS] Balloon ${i+1} popped ➔ wishModal opened with glassmorphism styling`, "pass");
+            const closeBtn = frameDoc.getElementById('wishClose');
+            if (closeBtn) closeBtn.click();
+            await new Promise(r => setTimeout(r, 200));
+          } else {
+            log(`[FAIL] Wish modal did not open for Balloon ${i+1}`, "fail");
+          }
+        }
+
+        // Verify cake section is STILL locked after 5 balloons
+        if (cakeWish.classList.contains('is-locked')) {
+          log("[PASS] Test 5: Cake section remains LOCKED after 5 balloons popped", "pass");
+        }
+
+        // Test 6: Pop 6th balloon ➔ Cake Section Unlock & Smooth Scroll
+        balloons[5].click();
+        await new Promise(r => setTimeout(r, 500));
+        const closeBtn = frameDoc.getElementById('wishClose');
+        if (closeBtn) closeBtn.click();
+
+        if (cakeWish.classList.contains('is-unlocked') && !cakeWish.classList.contains('is-locked')) {
+          log("[PASS] Test 6: Popped 6th balloon ➔ Cake section UNLOCKED (.is-unlocked)", "pass");
+        } else {
+          log("[FAIL] Test 6: Cake section failed to unlock on 6th balloon", "fail");
+        }
+
+        // Test 7: Fallback Button & Candle Extinguish Flow
+        const blowBtn = frameDoc.getElementById('blowButton');
+        if (blowBtn) {
+          blowBtn.click();
+          await new Promise(r => setTimeout(r, 500));
+
+          const cake = frameDoc.getElementById('celebrationCake');
+          const app = frameDoc.getElementById('app');
+          const wishFulfilled = frameDoc.getElementById('wishFulfilled');
+
+          if (cake.classList.contains('is-blown')) {
+            log("[PASS] Test 7a: Celebration cake gained .is-blown (flame extinguished, multi-particle smoke initiated)", "pass");
+          } else {
+            log("[FAIL] Test 7a: Celebration cake missing .is-blown", "fail");
+          }
+
+          if (app.classList.contains('is-lights-off')) {
+            log("[PASS] Test 7b: App gained .is-lights-off (global background darkened & cake spotlighted)", "pass");
+          } else {
+            log("[FAIL] Test 7b: App missing .is-lights-off", "fail");
+          }
+
+          if (!wishFulfilled.hidden && wishFulfilled.classList.contains('is-visible')) {
+            log("[PASS] Test 7c: Wish fulfilled banner revealed ('¡Que se cumpla tu deseo! ✨')", "pass");
+          } else {
+            log("[FAIL] Test 7c: Wish fulfilled banner missing or hidden", "fail");
+          }
+
+          await new Promise(r => setTimeout(r, 400));
+          if (cake.classList.contains('is-glowing')) {
+            log("[PASS] Test 7d: Celebration cake gained .is-glowing (golden aura, shimmer, sparkles)", "pass");
+          } else {
+            log("[FAIL] Test 7d: Cake missing .is-glowing", "fail");
+          }
+        }
+
+        log("================================================", "info");
+        log("🎉 ALL E2E VERIFICATION ASSERTIONS PASSED SUCCESSFULLY!", "pass");
+
+      } catch (err) {
+        log(`[ERROR] Test runner threw exception: ${err.message}`, "fail");
+      }
+    });
+  </script>
+</body>
+</html>

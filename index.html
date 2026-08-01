@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#701c32">
+  <meta name="description" content="Una sorpresa hecha con amor">
+  <title>Una sorpresa para ti</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=7">
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="ambient-stars" id="ambientStars" aria-hidden="true"></div>
+    <div class="lights-off-overlay" id="lightsOffOverlay" aria-hidden="true"></div>
+    <canvas id="confetti" aria-hidden="true"></canvas>
+
+    <button class="sound-button" id="soundButton" type="button" aria-label="Activar música" aria-pressed="false">
+      <span class="sound-button__icon" aria-hidden="true">♪</span>
+      <span class="sound-button__label">Música</span>
+    </button>
+
+    <main class="stage" aria-live="polite">
+      <section class="scene scene--welcome is-active" data-scene="welcome" aria-labelledby="welcomeTitle">
+        <div class="welcome-copy">
+          <p class="eyebrow" id="specialDate"></p>
+          <h1 id="welcomeTitle">Feliz cumpleaños, <span data-name></span></h1>
+          <p class="welcome-message" id="mainMessage"></p>
+        </div>
+
+        <div class="welcome-art" aria-hidden="true">
+          <div class="star-cluster star-cluster--left"><i>✦</i><i>✨</i><i>★</i></div>
+          <div class="balloon-cluster"><i></i><i></i><i></i><span></span><span></span><span></span></div>
+        </div>
+
+        <button class="hero-envelope" id="startButton" type="button" aria-label="Abrir la sorpresa">
+          <span class="hero-envelope__back"></span>
+          <span class="hero-envelope__letter">Para <b data-name></b></span>
+          <span class="hero-envelope__flap"></span>
+          <span class="hero-envelope__front"></span>
+          <span class="wax-seal">★</span>
+        </button>
+        <p class="tap-hint">Toca el sello para comenzar</p>
+      </section>
+
+      <section class="scene scene--menu" data-scene="menu" aria-labelledby="menuTitle">
+        <div class="ornament ornament--top" aria-hidden="true"></div>
+        <div class="menu-heading">
+          <p class="eyebrow">¡Feliz cumpleaños!</p>
+          <h2 id="menuTitle">Elige tu sorpresa</h2>
+        </div>
+        <div class="surprise-grid">
+          <button class="surprise-card" type="button" data-target="letter">
+            <span class="mini-envelope" aria-hidden="true"><i class="mini-envelope__star">✦</i></span>
+            <strong>Carta</strong><small>Palabras para ti</small>
+          </button>
+          <button class="surprise-card" type="button" data-target="flowers">
+            <span class="bouquet bouquet--mini" aria-hidden="true">
+              <img src="assets/images/bouquet.svg" alt="Ramo de flores" class="bouquet__image">
+            </span>
+            <strong>Flores</strong><small>Un ramo eterno</small>
+          </button>
+          <button class="surprise-card" type="button" data-target="wishes">
+            <span class="cake cake--mini" aria-hidden="true">
+              <img src="assets/images/cake.svg" alt="Pastel" class="cake__image">
+            </span>
+            <strong>Deseos</strong><small>Descubre tus deseos</small>
+          </button>
+        </div>
+        <button class="text-button" type="button" data-target="welcome">← Volver al inicio</button>
+        <div class="ornament ornament--bottom" aria-hidden="true"></div>
+      </section>
+
+      <section class="scene scene--letter" data-scene="letter" aria-labelledby="letterSceneTitle">
+        <button class="back-button" type="button" data-target="menu" aria-label="Volver al menú">←</button>
+        <p class="eyebrow scene-label">Una carta para ti</p>
+        <h2 class="sr-only" id="letterSceneTitle">Carta para ti</h2>
+        <button class="envelope" id="letterEnvelope" type="button" aria-label="Abrir el sobre">
+          <span class="envelope__back"></span>
+          <span class="letter-preview">
+            <em data-greeting></em>
+            <span id="letterPreview"></span>
+          </span>
+          <span class="envelope__flap"></span>
+          <span class="envelope__front"></span>
+          <span class="envelope__seal">★</span>
+        </button>
+        <div class="letter-actions">
+          <p class="tap-hint" id="letterHint">Toca el sobre</p>
+          <button class="read-full-button" id="readFullButton" type="button" hidden>Leer carta completa ✨</button>
+        </div>
+      </section>
+
+      <section class="scene scene--full-letter" data-scene="full-letter" aria-labelledby="fullLetterTitle">
+        <button class="back-button" type="button" data-target="letter" aria-label="Guardar la carta">←</button>
+        <article class="letter-paper">
+          <span class="paper-bow paper-bow--one" aria-hidden="true">✦</span>
+          <span class="paper-bow paper-bow--two" aria-hidden="true">✦</span>
+          <p class="eyebrow">Solo para <span data-name></span></p>
+          <h2 id="fullLetterTitle" data-greeting></h2>
+          <div class="letter-body" id="letterBody"></div>
+          <p class="letter-signature" id="signature"></p>
+        </article>
+      </section>
+
+      <section class="scene scene--flowers" data-scene="flowers" aria-labelledby="flowersTitle">
+        <button class="back-button back-button--light" type="button" data-target="menu" aria-label="Volver al menú">←</button>
+        <div class="flowers-heading">
+          <p class="eyebrow">Un detalle que no se marchita</p>
+          <h2 id="flowersTitle">Flores para ti</h2>
+        </div>
+        <div class="flower-composition">
+          <p class="flower-note flower-note--1" id="flowerNote1"></p>
+          <p class="flower-note flower-note--2" id="flowerNote2"></p>
+          <div class="bouquet bouquet--large" aria-hidden="true" tabindex="0" role="button" aria-label="Toca el ramo de flores">
+            <img src="assets/images/bouquet.svg" alt="Ramo de flores" class="bouquet__image">
+            <p class="bouquet-hint" id="bouquetHint">Toca el ramo ✨</p>
+          </div>
+          <p class="flower-note flower-note--3" id="flowerNote3"></p>
+          <p class="flower-note flower-note--4" id="flowerNote4"></p>
+        </div>
+        <p class="flowers-caption">Un pequeño ramo para celebrarte, <span data-name></span>.</p>
+      </section>
+
+      <section class="scene scene--wishes" data-scene="wishes" aria-labelledby="wishesTitle">
+        <button class="back-button" type="button" data-target="menu" aria-label="Volver al menú">←</button>
+        <div class="wishes-heading">
+          <p class="eyebrow">Seis sorpresas para ti</p>
+          <h2 id="wishesTitle">Explota un globo y descubre tu deseo 🎈</h2>
+        </div>
+        <div class="wish-arena" id="wishArena" aria-label="Globos con deseos">
+          <button class="balloons wish-balloon wish-balloon--1" type="button" data-wish-index="0" aria-label="Explotar globo 1"><i></i><span></span></button>
+          <button class="balloons wish-balloon wish-balloon--2" type="button" data-wish-index="1" aria-label="Explotar globo 2"><i></i><span></span></button>
+          <button class="balloons wish-balloon wish-balloon--3" type="button" data-wish-index="2" aria-label="Explotar globo 3"><i></i><span></span></button>
+          <button class="balloons wish-balloon wish-balloon--4" type="button" data-wish-index="3" aria-label="Explotar globo 4"><i></i><span></span></button>
+          <button class="balloons wish-balloon wish-balloon--5" type="button" data-wish-index="4" aria-label="Explotar globo 5"><i></i><span></span></button>
+          <button class="balloons wish-balloon wish-balloon--6" type="button" data-wish-index="5" aria-label="Explotar globo 6"><i></i><span></span></button>
+        </div>
+        <div class="cake-wish is-locked" id="cakeWish">
+          <div class="celebration-cake" id="celebrationCake" aria-hidden="true">
+            <div class="cake-aura" id="cakeAura" aria-hidden="true"></div>
+            <img src="assets/images/cake.svg" alt="Pastel de cumpleaños" class="cake__image">
+            <div class="candle-assembly" id="candleAssembly" aria-hidden="true">
+              <div class="candle-stem"></div>
+              <div class="candle-wick"></div>
+              <div class="candle-ember" id="candleEmber"></div>
+              <div class="candle-flame" id="candleFlame"></div>
+              <div class="smoke-container" id="smokeContainer">
+                <span class="smoke-puff smoke-puff--1"></span>
+                <span class="smoke-puff smoke-puff--2"></span>
+                <span class="smoke-puff smoke-puff--3"></span>
+              </div>
+            </div>
+            <div class="cake-sparkles" id="cakeSparkles" aria-hidden="true">
+              <span class="cake-sparkle cake-sparkle--1">✦</span>
+              <span class="cake-sparkle cake-sparkle--2">✨</span>
+              <span class="cake-sparkle cake-sparkle--3">✦</span>
+              <span class="cake-sparkle cake-sparkle--4">✨</span>
+              <span class="cake-sparkle cake-sparkle--5">✦</span>
+            </div>
+          </div>
+          <div class="cake-wish__copy">
+            <p class="eyebrow">Un último deseo</p>
+            <h3>Pide tu deseo</h3>
+            <div class="mic-status" id="micStatus" aria-live="polite">
+              <span class="mic-status__icon" id="micStatusIcon" aria-hidden="true">🎙️</span>
+              <span class="mic-status__text" id="micStatusText">Di <strong>"¡Feliz Cumpleaños!"</strong> 🗣️ o usa el micrófono</span>
+            </div>
+            <div class="cake-buttons-group">
+              <button class="mic-activate-button" id="micActivateButton" type="button">Usar micrófono 🎙️</button>
+              <button class="celebrate-button" id="blowButton" type="button">Soplar vela 💨</button>
+            </div>
+            <p class="wish-fulfilled" id="wishFulfilled" role="status" hidden>¡Que se cumpla tu deseo! ✨</p>
+            <button class="cake-return-button" id="cakeReturnButton" type="button" data-target="menu" hidden>← Volver a las sorpresas 🔄</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="scene scene--finale" data-scene="finale" aria-labelledby="finaleTitle">
+        <div class="finale-card">
+          <p class="eyebrow" id="finaleDate"></p>
+          <h2 id="finaleTitle">Que hoy y siempre tengas motivos para sonreír.</h2>
+          <p>Esta sorpresa fue creada especialmente para <strong data-name></strong>.</p>
+          <button class="primary-button" type="button" data-target="welcome">Volver a vivirlo</button>
+        </div>
+      </section>
+    </main>
+
+    <dialog class="wish-modal" id="wishModal">
+      <div class="wish-modal__spark" aria-hidden="true">✦</div>
+      <p class="eyebrow">Un deseo para <span data-name></span></p>
+      <p class="wish-modal__message" id="wishMessage"></p>
+      <button class="primary-button" id="wishClose" type="button">Guardar este deseo</button>
+    </dialog>
+
+    <audio id="backgroundMusic" preload="auto" loop></audio>
+    <p class="toast" id="toast" role="status"></p>
+  </div>
+  <script src="config.js?v=7"></script>
+  <script src="script.js?v=7"></script>
+</body>
+</html>

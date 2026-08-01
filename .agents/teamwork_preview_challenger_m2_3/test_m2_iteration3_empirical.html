@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>M2 Iteration 3 Web Audio API Empirical Verification Test Suite</title>
+  <style>
+    body { font-family: monospace; padding: 20px; background: #1a1a1a; color: #eee; }
+    .pass { color: #4CAF50; font-weight: bold; }
+    .fail { color: #F44336; font-weight: bold; }
+    .test-case { border-bottom: 1px solid #333; padding: 8px 0; }
+  </style>
+</head>
+<body>
+  <h1>M2 Iteration 3 Empirical Test Suite</h1>
+  <div id="testResults"></div>
+
+  <!-- Mock DOM elements required by script.js -->
+  <div id="micStatus" class="is-listening is-denied">
+    <span id="micStatusIcon">🎙️</span>
+    <span id="micStatusText">Inicializando...</span>
+  </div>
+  <button id="blowButton">Soplar</button>
+  <div id="celebrationCake"></div>
+
+  <script>
+    const resultsDiv = document.getElementById("testResults");
+
+    function logResult(testName, passed, details) {
+      const div = document.createElement("div");
+      div.className = "test-case";
+      div.innerHTML = `[<span class="${passed ? 'pass' : 'fail'}">${passed ? 'PASS' : 'FAIL'}</span>] <strong>${testName}</strong> — ${details}`;
+      resultsDiv.appendChild(div);
+    }
+
+    // Harness state
+    let candleBlown = false;
+    let micStream = null;
+    let isMicSetupPending = false;
+    let micAudioContext = null;
+    let micAnalyser = null;
+    let micDataArray = null;
+    let micFrameId = 0;
+    let blowConsecutiveFrames = 0;
+    const BLOW_THRESHOLD = 80;
+    const REQUIRED_BLOW_FRAMES = 5;
+
+    // Reset Harness
+    function resetHarness() {
+      candleBlown = false;
+      micStream = null;
+      isMicSetupPending = false;
+      micAudioContext = null;
+      micAnalyser = null;
+      micDataArray = null;
+      micFrameId = 0;
+      blowConsecutiveFrames = 0;
+
+      const micStatus = document.getElementById("micStatus");
+      micStatus.className = "";
+      document.getElementById("micStatusIcon").textContent = "";
+      document.getElementById("micStatusText").textContent = "";
+      const btn = document.getElementById("blowButton");
+      btn.disabled = false;
+      btn.textContent = "Soplar";
+    }
+
+    // Mock Stream Track
+    function createMockTrack() {
+      let stopped = false;
+      return {
+        stop: () => { stopped = true; },
+        isStopped: () => stopped
+      };
+    }
+
+    // Mock AudioContext
+    class MockAudioContext {
+      constructor(initialState = "suspended") {
+        this.state = initialState;
+        this.closed = false;
+        this.resumeCalled = false;
+      }
+      async resume() {
+        this.resumeCalled = true;
+        this.state = "running";
+        return Promise.resolve();
+      }
+      async close() {
+        this.closed = true;
+        this.state = "closed";
+        return Promise.resolve();
+      }
+      createAnalyser() {
+        return {
+          fftSize: 256,
+          frequencyBinCount: 128,
+          smoothingTimeConstant: 0.3,
+          getByteFrequencyData: (arr) => {
+            if (this.mockFreqData) {
+              arr.set(this.mockFreqData);
+            }
+          }
+        };
+      }
+      createMediaStreamSource(stream) {
+        if (!stream) throw new TypeError("Failed to execute 'createMediaStreamSource': parameter 1 is not of type 'MediaStream'");
+        return { connect: () => {} };
+      }
+    }
+
+    // Implementation under test (verbatim logic from script.js)
+    async function testInitMicrophoneBlowDetection(mockStreamPromise, mockAudioContextInstance) {
+      if (candleBlown || micStream || isMicSetupPending) return;
+
+      const micStatusIcon = document.getElementById("micStatusIcon");
+      const micStatusText = document.getElementById("micStatusText");
+      const micStatus = document.getElementById("micStatus");
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        testSetMicFallbackState("Sopla con el botón 💨 (Micrófono no disponible)");
+        return;
+      }
+
+      isMicSetupPending = true;
+      try {
+        micStream = await mockStreamPromise;
+        if (candleBlown) {
+          micStream.getTracks().forEach(track => track.stop());
+          micStream = null;
+          return;
+        }
+        micAudioContext = mockAudioContextInstance;
+        if (micAudioContext.state === "suspended") {
+          await micAudioContext.resume();
+          if (candleBlown) return;
+        }
+        micAnalyser = micAudioContext.createAnalyser();
+        micAnalyser.fftSize = 256;
+        micAnalyser.smoothingTimeConstant = 0.3;
+
+        const micSource = micAudioContext.createMediaStreamSource(micStream);
+        micSource.connect(micAnalyser);
+        micDataArray = new Uint8Array(micAnalyser.frequencyBinCount);
+
+        if (micStatus) {
+          micStatus.classList.remove("is-denied");
+          micStatus.classList.add("is-listening");
+        }
+        if (micStatusIcon) micStatusIcon.textContent = "🎙️";
+        if (micStatusText) micStatusText.textContent = "¡Micrófono activo! Sopla fuerte a la pantalla 💨";
+
+      } catch (err) {
+        if (micStream) {
+          micStream.getTracks().forEach(t => t.stop());
+          micStream = null;
+        }
+        testSetMicFallbackState("Sopla con el botón 💨");
+      } finally {
+        isMicSetupPending = false;
+      }
+    }
+
+    function testSetMicFallbackState(message) {
+      if (candleBlown) return;
+      const micStatus = document.getElementById("micStatus");
+      const micStatusText = document.getElementById("micStatusText");
+      const micStatusIcon = document.getElementById("micStatusIcon");
+
+      if (micStatus) {
+        micStatus.classList.remove("is-listening");
+        micStatus.classList.add("is-denied");
+      }
+      if (micStatusText) micStatusText.textContent = message;
+      if (micStatusIcon) micStatusIcon.textContent = "💨";
+    }
+
+    function testExtinguishCandle(source = "button") {
+      if (candleBlown) return;
+      candleBlown = true;
+
+      if (micFrameId) {
+        cancelAnimationFrame(micFrameId);
+        micFrameId = 0;
+      }
+      if (micStream) {
+        micStream.getTracks().forEach(track => track.stop());
+        micStream = null;
+      }
+      if (micAudioContext && micAudioContext.state !== "closed") {
+        micAudioContext.close().catch(() => {});
+      }
+
+      const button = document.getElementById("blowButton");
+      if (button) {
+        button.disabled = true;
+        button.textContent = "¡Deseo pedido! ✨";
+      }
+
+      const micStatusText = document.getElementById("micStatusText");
+      const micStatusIcon = document.getElementById("micStatusIcon");
+      const micStatus = document.getElementById("micStatus");
+      if (micStatus) micStatus.classList.remove("is-listening", "is-denied");
+      if (micStatusIcon) micStatusIcon.textContent = "✨";
+      if (micStatusText) {
+        micStatusText.textContent = source === "mic" ? "¡Soplaste la vela! 🎉" : "¡Vela apagada! 🎉";
+      }
+    }
+
+    // FFT Calculation logic from script.js
+    function computeFFTEnergy(dataArray) {
+      let sum = 0;
+      const sampleBins = Math.min(25, dataArray.length);
+      for (let i = 1; i < sampleBins; i++) {
+        sum += dataArray[i];
+      }
+      return sum / Math.max(1, sampleBins - 1);
+    }
+
+    // -------------------------------------------------------------
+    // Empirical Test Cases
+    // -------------------------------------------------------------
+    async function runTests() {
+      // Test 1: Fallback button clicked while getUserMedia is pending
+      {
+        resetHarness();
+        const track = createMockTrack();
+        const mockStream = { getTracks: () => [track] };
+        let resolveStream;
+        const streamPromise = new Promise(resolve => { resolveStream = resolve; });
+
+        const initPromise = testInitMicrophoneBlowDetection(streamPromise, new MockAudioContext());
+
+        // User clicks fallback button
+        testExtinguishCandle("button");
+
+        // Resolve getUserMedia stream
+        resolveStream(mockStream);
+        await initPromise;
+
+        const trackStopped = track.isStopped();
+        const streamNullified = micStream === null;
+        const uiPreserved = document.getElementById("micStatusText").textContent === "¡Vela apagada! 🎉";
+        const isPendingCleared = !isMicSetupPending;
+
+        const pass = trackStopped && streamNullified && uiPreserved && isPendingCleared;
+        logResult("Async Race #1: Fallback during getUserMedia await", pass,
+          `Track stopped: ${trackStopped}, Stream nullified: ${streamNullified}, UI preserved: ${uiPreserved}, Pending cleared: ${isPendingCleared}`);
+      }
+
+      // Test 2: Fallback button clicked while AudioContext.resume() is pending
+      {
+        resetHarness();
+        const track = createMockTrack();
+        const mockStream = { getTracks: () => [track] };
+
+        let resolveResume;
+        const mockAudioCtx = new MockAudioContext("suspended");
+        mockAudioCtx.resume = function() {
+          return new Promise(resolve => { resolveResume = resolve; });
+        };
+
+        const initPromise = testInitMicrophoneBlowDetection(Promise.resolve(mockStream), mockAudioCtx);
+        await new Promise(r => setTimeout(r, 10)); // allow getUserMedia to resolve
+
+        // User clicks fallback button while resume() is pending
+        testExtinguishCandle("button");
+
+        // Resume resolves
+        resolveResume();
+        await initPromise;
+
+        const trackStopped = track.isStopped();
+        const streamNullified = micStream === null;
+        const uiText = document.getElementById("micStatusText").textContent;
+        const uiPreserved = uiText === "¡Vela apagada! 🎉";
+        const hasListeningClass = document.getElementById("micStatus").classList.contains("is-listening");
+
+        const pass = trackStopped && streamNullified && uiPreserved && !hasListeningClass;
+        logResult("Async Race #2: Fallback during AudioContext.resume() await", pass,
+          `Track stopped: ${trackStopped}, Stream nullified: ${streamNullified}, UI text: "${uiText}" (is-listening: ${hasListeningClass})`);
+      }
+
+      // Test 3: AudioContext.resume() rejects while pending
+      {
+        resetHarness();
+        const track = createMockTrack();
+        const mockStream = { getTracks: () => [track] };
+
+        let rejectResume;
+        const mockAudioCtx = new MockAudioContext("suspended");
+        mockAudioCtx.resume = function() {
+          return new Promise((_, reject) => { rejectResume = reject; });
+        };
+
+        const initPromise = testInitMicrophoneBlowDetection(Promise.resolve(mockStream), mockAudioCtx);
+        await new Promise(r => setTimeout(r, 10));
+
+        // User clicks fallback button
+        testExtinguishCandle("button");
+
+        // Resume rejects due to closed context
+        rejectResume(new Error("Context closed"));
+        await initPromise;
+
+        const uiText = document.getElementById("micStatusText").textContent;
+        const uiPreserved = uiText === "¡Vela apagada! 🎉";
+        const isPendingCleared = !isMicSetupPending;
+
+        const pass = uiPreserved && isPendingCleared;
+        logResult("Async Race #3: AudioContext.resume() rejection fallback", pass,
+          `UI text preserved: ${uiPreserved} ("${uiText}"), Pending cleared: ${isPendingCleared}`);
+      }
+
+      // Test 4: FFT Bin 0 Exclusion & Frequency Sampling (Bins 1-24)
+      {
+        const testArray = new Uint8Array(128);
+        testArray[0] = 255; // Huge DC offset spike on Bin 0
+        for (let i = 1; i < 25; i++) testArray[i] = 10; // Bins 1..24 have low energy (10)
+
+        const avgEnergy = computeFFTEnergy(testArray);
+        // Sum of bins 1..24 is 240. Divided by 24 = 10.0. If bin 0 was included, sum=495, avg=19.8 or 20.6.
+        const pass = Math.abs(avgEnergy - 10.0) < 0.001;
+        logResult("FFT Sampling: Bin 0 (0 Hz DC Offset) Exclusion", pass,
+          `Expected average energy: 10.0, Calculated average energy: ${avgEnergy.toFixed(2)}`);
+      }
+
+      // Test 5: Retained DOM class cleanup (.is-listening & .is-denied)
+      {
+        resetHarness();
+        const micStatus = document.getElementById("micStatus");
+        micStatus.classList.add("is-listening", "is-denied");
+
+        testExtinguishCandle("button");
+
+        const hasListening = micStatus.classList.contains("is-listening");
+        const hasDenied = micStatus.classList.contains("is-denied");
+
+        const pass = !hasListening && !hasDenied;
+        logResult("DOM Clean-up: .is-listening and .is-denied class removal", pass,
+          `is-listening present: ${hasListening}, is-denied present: ${hasDenied}`);
+      }
+
+      // Test 6: Re-entrancy guard during setup
+      {
+        resetHarness();
+        let resolveStream;
+        const streamPromise = new Promise(r => resolveStream = r);
+        const p1 = testInitMicrophoneBlowDetection(streamPromise, new MockAudioContext());
+        const p2 = testInitMicrophoneBlowDetection(streamPromise, new MockAudioContext());
+
+        const setupPending = isMicSetupPending;
+        resolveStream({ getTracks: () => [] });
+        await p1;
+        await p2;
+
+        const pass = setupPending && !isMicSetupPending;
+        logResult("Re-entrancy Guard: Prevents duplicate initialization", pass,
+          `Setup pending during execution: ${setupPending}, Reset after completion: ${!isMicSetupPending}`);
+      }
+    }
+
+    window.onload = runTests;
+  </script>
+</body>
+</html>

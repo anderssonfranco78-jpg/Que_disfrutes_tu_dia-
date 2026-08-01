@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs><linearGradient id="g" x2="1"><stop stop-color="#f6c790"/><stop offset="1" stop-color="#8e2242"/></linearGradient></defs>
+  <rect width="800" height="600" fill="url(#g)"/><g fill="#fff" opacity=".26"><circle cx="170" cy="150" r="90"/><circle cx="650" cy="430" r="130"/><circle cx="500" cy="110" r="45"/></g>
+  <text x="400" y="305" text-anchor="middle" fill="#fff8f2" font-family="Georgia,serif" font-size="90">∞</text><text x="400" y="495" text-anchor="middle" fill="#fff" font-family="Georgia,serif" font-style="italic" font-size="40">Risas para siempre</text>
+</svg>

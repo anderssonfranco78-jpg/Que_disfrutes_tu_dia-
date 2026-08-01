@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Milestone 2 Visual & Confetti Test Suite</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #1a0412; color: #fff; padding: 20px; }
+    .test-card { background: rgba(255,255,255,0.1); border-radius: 8px; padding: 16px; margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.2); }
+    .pass { color: #4eff9e; font-weight: bold; }
+    .fail { color: #ff4e4e; font-weight: bold; }
+    pre { background: #000; padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Milestone 2 Visual & Confetti Empirical Verification</h1>
+  <div id="testResults"></div>
+
+  <script>
+    const results = [];
+
+    function assert(name, condition, details = "") {
+      results.push({ name, passed: Boolean(condition), details });
+    }
+
+    async function runSuite() {
+      // 1. Load index.html DOM structure
+      const htmlText = await fetch("../../index.html").then(r => r.text());
+      const cssText = await fetch("../../style.css").then(r => r.text());
+      const jsText = await fetch("../../script.js").then(r => r.text());
+
+      // Test Area 1: Candle Extinguish Visuals
+      assert("HTML contains #lightsOffOverlay", htmlText.includes('id="lightsOffOverlay"'));
+      assert("HTML contains #candleFlame", htmlText.includes('id="candleFlame"'));
+      assert("HTML contains #candleEmber", htmlText.includes('id="candleEmber"'));
+      assert("HTML contains #smokeContainer with 3 puffs", 
+        htmlText.includes('smoke-puff--1') && htmlText.includes('smoke-puff--2') && htmlText.includes('smoke-puff--3'));
+
+      assert("CSS defines @keyframes flame-extinguish", cssText.includes('@keyframes flame-extinguish'));
+      assert("CSS defines @keyframes ember-cooldown", cssText.includes('@keyframes ember-cooldown'));
+      assert("CSS defines @keyframes smoke-puff-rise", cssText.includes('@keyframes smoke-puff-rise'));
+      assert("CSS defines .celebration-cake.is-blown .candle-flame", cssText.includes('.celebration-cake.is-blown .candle-flame'));
+      assert("CSS defines .celebration-cake.is-blown .candle-ember", cssText.includes('.celebration-cake.is-blown .candle-ember'));
+
+      // Test Area 2: Lights Off & Cake Elevation & Aura
+      assert("CSS defines .lights-off-overlay z-index: 25", cssText.includes('z-index: 25'));
+      assert("CSS defines .is-lights-off .cake-wish z-index: 30", cssText.includes('z-index: 30'));
+      assert("CSS defines frosted glass backdrop-filter on .is-lights-off .cake-wish", cssText.includes('backdrop-filter: blur(16px)'));
+      assert("CSS defines gold/rose cake-aura background gradient", cssText.includes('rgba(255, 215, 0') && cssText.includes('rgba(244, 191, 208'));
+      assert("CSS defines 5 sparkles with @keyframes sparkle-float", cssText.includes('.cake-sparkle--5') && cssText.includes('@keyframes sparkle-float'));
+
+      // Test Area 3: Confetti Rain
+      assert("JS defines launchConfettiRain", jsText.includes('function launchConfettiRain'));
+      assert("JS sets rainEndTime to 5.5s (5500ms)", jsText.includes('5500'));
+      assert("JS caps activeConfettiPieces (maxCap)", jsText.includes('maxCap'));
+      assert("JS applies 3D rotation (rotationX, rotationY, scaleY)", jsText.includes('rotationX') && jsText.includes('Math.cos(piece.rotationY)'));
+      assert("JS cleans up offscreen confetti pieces", jsText.includes('innerHeight + 40') || jsText.includes('activeConfettiPieces.splice'));
+
+      // Render summary
+      const container = document.getElementById("testResults");
+      results.forEach(res => {
+        const div = document.createElement("div");
+        div.className = "test-card";
+        div.innerHTML = `
+          <h3>${res.name}: <span class="${res.passed ? 'pass' : 'fail'}">${res.passed ? 'PASSED' : 'FAILED'}</span></h3>
+          ${res.details ? `<pre>${res.details}</pre>` : ''}
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    runSuite();
+  </script>
+</body>
+</html>

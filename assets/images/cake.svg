@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 320" width="100%" height="100%">
+  <defs>
+    <!-- Cake Stand Gradient -->
+    <linearGradient id="standGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#f5e6ea"/>
+      <stop offset="100%" stop-color="#d6b2bc"/>
+    </linearGradient>
+
+    <!-- Bottom Cake Tier Gradient -->
+    <linearGradient id="cakeBottomGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7a8be"/>
+      <stop offset="50%" stop-color="#e27393"/>
+      <stop offset="100%" stop-color="#a83254"/>
+    </linearGradient>
+
+    <!-- Top Cake Tier Gradient -->
+    <linearGradient id="cakeTopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff8f6"/>
+      <stop offset="50%" stop-color="#fce2e8"/>
+      <stop offset="100%" stop-color="#f2b6c6"/>
+    </linearGradient>
+
+    <!-- Drip Glaze Gradient -->
+    <linearGradient id="glazeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9e1b42"/>
+      <stop offset="50%" stop-color="#c93860"/>
+      <stop offset="100%" stop-color="#e85d82"/>
+    </linearGradient>
+
+    <!-- Gold Accent Gradient -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0b8"/>
+      <stop offset="50%" stop-color="#f5c258"/>
+      <stop offset="100%" stop-color="#b88319"/>
+    </linearGradient>
+
+    <!-- Soft Drop Shadow Filter -->
+    <filter id="cakeShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#4a081e" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#cakeShadow)">
+    <!-- Cake Pedestal Stand -->
+    <g id="pedestal">
+      <!-- Base Plate -->
+      <ellipse cx="150" cy="290" rx="90" ry="16" fill="url(#standGrad)" stroke="#c29ba6" stroke-width="1.5"/>
+      <ellipse cx="150" cy="287" rx="84" ry="12" fill="#fff" opacity="0.6"/>
+      <!-- Stem -->
+      <path d="M 140 285 L 144 265 L 156 265 L 160 285 Z" fill="url(#standGrad)"/>
+      <!-- Top Platter -->
+      <ellipse cx="150" cy="265" rx="115" ry="22" fill="url(#standGrad)" stroke="#c29ba6" stroke-width="1.5"/>
+      <ellipse cx="150" cy="262" rx="108" ry="17" fill="#ffffff"/>
+    </g>
+
+    <!-- Bottom Tier (Large Cake) -->
+    <g id="bottomTier">
+      <!-- Body Cylinder -->
+      <path d="M 50 180 L 50 240 C 50 262, 250 262, 250 240 L 250 180 Z" fill="url(#cakeBottomGrad)"/>
+      <!-- Top Surface -->
+      <ellipse cx="150" cy="180" rx="100" ry="22" fill="#ffccd8"/>
+      <!-- Cream Piping Rim at Base -->
+      <g fill="#fff5f7">
+        <circle cx="55" cy="242" r="7"/><circle cx="68" cy="247" r="7"/><circle cx="82" cy="251" r="7"/>
+        <circle cx="98" cy="254" r="7"/><circle cx="115" cy="256" r="7"/><circle cx="133" cy="257" r="7"/>
+        <circle cx="150" cy="257" r="7"/><circle cx="167" cy="257" r="7"/><circle cx="185" cy="256" r="7"/>
+        <circle cx="202" cy="254" r="7"/><circle cx="218" cy="251" r="7"/><circle cx="232" cy="247" r="7"/>
+        <circle cx="245" cy="242" r="7"/>
+      </g>
+      <!-- Decorative Piping Details -->
+      <path d="M 60 200 Q 85 220 110 200 Q 135 220 160 200 Q 185 220 210 200 Q 235 220 240 200" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.8"/>
+      <!-- Gold Pearls on Bottom Tier -->
+      <circle cx="85" cy="210" r="3.5" fill="url(#goldGrad)"/>
+      <circle cx="135" cy="210" r="3.5" fill="url(#goldGrad)"/>
+      <circle cx="185" cy="210" r="3.5" fill="url(#goldGrad)"/>
+      <circle cx="215" cy="208" r="3.5" fill="url(#goldGrad)"/>
+    </g>
+
+    <!-- Top Tier (Smaller Cake) -->
+    <g id="topTier">
+      <!-- Body Cylinder -->
+      <path d="M 80 110 L 80 170 C 80 188, 220 188, 220 170 L 220 110 Z" fill="url(#cakeTopGrad)"/>
+      <!-- Top Surface -->
+      <ellipse cx="150" cy="110" rx="70" ry="16" fill="#fffbf9"/>
+
+      <!-- Dripping Chocolate / Berry Glaze -->
+      <path d="M 80 110
+               C 80 120, 88 140, 94 140 C 100 140, 102 118, 110 118
+               C 118 118, 120 148, 128 148 C 136 148, 138 120, 146 120
+               C 154 120, 156 155, 165 155 C 174 155, 176 122, 184 122
+               C 192 122, 196 138, 202 138 C 208 138, 214 120, 220 110
+               A 70 16 0 0 0 80 110 Z" fill="url(#glazeGrad)"/>
+
+      <!-- Cream Dollops on Top Edge -->
+      <g fill="#ffffff">
+        <circle cx="88" cy="110" r="5"/><circle cx="108" cy="118" r="5"/><circle cx="130" cy="122" r="5"/>
+        <circle cx="150" cy="123" r="5.5"/><circle cx="170" cy="122" r="5"/><circle cx="192" cy="118" r="5"/>
+        <circle cx="212" cy="110" r="5"/>
+      </g>
+
+      <!-- Sugar Hearts Decoration -->
+      <path d="M 120 140 Q 120 135 124 135 Q 128 135 128 140 Q 128 145 124 148 Q 120 145 120 140 Z" fill="#ffffff" opacity="0.9"/>
+      <path d="M 176 142 Q 176 137 180 137 Q 184 137 184 142 Q 184 147 180 150 Q 176 147 176 142 Z" fill="#ffffff" opacity="0.9"/>
+    </g>
+
+    <!-- Birthday Candle -->
+    <g id="candle">
+      <!-- Candle Stem -->
+      <rect x="146" y="55" width="8" height="42" rx="3" fill="url(#goldGrad)"/>
+      <path d="M 146 55 L 154 55 L 154 97 L 146 97 Z" fill="none" stroke="#a37414" stroke-width="1" stroke-dasharray="3,3"/>
+      <!-- Candle Wick -->
+      <line x1="150" y1="55" x2="150" y2="48" stroke="#333" stroke-width="1.5" stroke-linecap="round"/>
+
+      <!-- Candle Flame -->
+      <g id="flameGroup">
+        <!-- Outer Glow -->
+        <circle cx="150" cy="38" r="14" fill="#ffe066" opacity="0.35"/>
+        <!-- Outer Flame -->
+        <path d="M 150 24 C 142 34, 143 45, 150 48 C 157 45, 158 34, 150 24 Z" fill="#ff9900"/>
+        <!-- Inner Flame -->
+        <path d="M 150 30 C 146 36, 147 43, 150 45 C 153 43, 154 36, 150 30 Z" fill="#ffea00"/>
+        <!-- Core White Flame -->
+        <ellipse cx="150" cy="42" rx="2" ry="4" fill="#ffffff"/>
+      </g>
+    </g>
+
+    <!-- Celebration Sparkles & Magic Stars -->
+    <g fill="#ffe066" opacity="0.9">
+      <path d="M 60 120 Q 60 112 52 112 Q 60 112 60 104 Q 60 112 68 112 Q 60 112 60 120 Z"/>
+      <path d="M 240 100 Q 240 92 232 92 Q 240 92 240 84 Q 240 92 248 92 Q 240 92 240 100 Z"/>
+      <path d="M 195 40 Q 195 34 189 34 Q 195 34 195 28 Q 195 34 201 34 Q 195 34 195 40 Z"/>
+      <circle cx="105" cy="55" r="2.5"/>
+      <circle cx="75" cy="75" r="2"/>
+      <circle cx="225" cy="55" r="2.5"/>
+    </g>
+  </g>
+</svg>

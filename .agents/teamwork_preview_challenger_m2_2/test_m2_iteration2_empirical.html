@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>M2 Iteration 2 Web Audio API & Race Conditions Empirical Test Suite</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #1a1a2e; color: #e6e6e6; padding: 20px; }
+    h1 { color: #f3bdc9; }
+    .test-card { background: #22223b; border-radius: 8px; padding: 15px; margin-bottom: 15px; border-left: 5px solid #666; }
+    .pass { border-left-color: #2ec4b6; }
+    .fail { border-left-color: #e63946; }
+    .status-badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 0.85em; }
+    .badge-pass { background: #2ec4b6; color: #102a43; }
+    .badge-fail { background: #e63946; color: #fff; }
+    pre { background: #0f0f1b; padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 0.9em; }
+    #testContainer { display: none; }
+  </style>
+</head>
+<body>
+  <h1>M2 Iteration 2: Web Audio API & Race Conditions Empirical Verification</h1>
+  <p>Testing async race conditions, re-entry scenarios, AudioContext lifecycle, and DOM state integrity.</p>
+
+  <div id="results"></div>
+
+  <!-- Hidden DOM fixtures required by script.js -->
+  <div id="testContainer">
+    <div id="app">
+      <audio id="backgroundMusic"></audio>
+      <button id="soundButton"></button>
+      <div id="toast"></div>
+      <div id="wishArena"></div>
+      <dialog id="wishModal"><span id="wishMessage"></span><button id="wishClose"></button></dialog>
+      <div class="wish-balloon" data-wish-index="0"></div>
+      <div class="wish-balloon" data-wish-index="1"></div>
+      <div class="wish-balloon" data-wish-index="2"></div>
+      <div class="wish-balloon" data-wish-index="3"></div>
+      <div class="wish-balloon" data-wish-index="4"></div>
+      <div class="wish-balloon" data-wish-index="5"></div>
+      <div id="cakeWish" class="cake-wish is-locked"></div>
+      <div class="scene scene--wishes" data-scene="wishes"></div>
+      <div id="specialDate"></div>
+      <div id="finaleDate"></div>
+      <div id="mainMessage"></div>
+      <div id="letterPreview"></div>
+      <div id="letterBody"></div>
+      <div id="signature"></div>
+      <div id="flowerNote1"></div>
+      <div id="flowerNote2"></div>
+      <div id="flowerNote3"></div>
+      <div id="flowerNote4"></div>
+      <button id="startButton"></button>
+      <div id="letterEnvelope"></div>
+      <button id="readFullButton"></button>
+      <div id="letterHint"></div>
+      <div id="ambientHearts"></div>
+      <div id="micStatus">
+        <span id="micStatusIcon"></span>
+        <span id="micStatusText"></span>
+      </div>
+      <button id="blowButton">Soplar</button>
+      <div id="celebrationCake"></div>
+      <div id="wishFulfilled" hidden></div>
+      <canvas id="confetti"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const resultsContainer = document.getElementById("results");
+
+    function renderResult(title, passed, details) {
+      const card = document.createElement("div");
+      card.className = `test-card ${passed ? "pass" : "fail"}`;
+      card.innerHTML = `
+        <h3>
+          <span class="status-badge ${passed ? "badge-pass" : "badge-fail"}">${passed ? "PASSED" : "FAILED"}</span>
+          ${title}
+        </h3>
+        <pre>${details}</pre>
+      `;
+      resultsContainer.appendChild(card);
+    }
+
+    async function runEmpiricalTests() {
+      console.log("Starting empirical tests for M2 Iteration 2...");
+
+      // Load script.js dynamically and capture exports/globals if any
+      // Since script.js is wrapped in an IIFE, we create controlled test environments by evaluating or loading it.
+      
+      const scriptCodeText = await fetch("../../script.js").then(r => r.text());
+
+      // Test Suite 1: Fallback button clicked while getUserMedia is pending
+      await testFallbackDuringGetUserMediaPending(scriptCodeText);
+
+      // Test Suite 2: Fallback button clicked while AudioContext.resume is pending
+      await testFallbackDuringAudioContextResumePending(scriptCodeText);
+
+      // Test Suite 3: Re-entry - Multiple concurrent calls to initMicrophoneBlowDetection
+      await testConcurrentInitMicrophoneCalls(scriptCodeText);
+
+      // Test Suite 4: Resource Cleanup - Track stop & AudioContext close on extinguish
+      await testResourceCleanupOnExtinguish(scriptCodeText);
+    }
+
+    function setupMockEnvironment() {
+      // Clean up previous DOM state
+      document.getElementById("micStatusText").textContent = "";
+      document.getElementById("micStatusIcon").textContent = "";
+      document.getElementById("micStatus").className = "";
+      document.getElementById("blowButton").disabled = false;
+      document.getElementById("celebrationCake").className = "";
+      document.getElementById("app").className = "";
+
+      let getUserMediaCallCount = 0;
+      let trackStopped = false;
+      let audioContextClosed = false;
+
+      const mockTrack = {
+        stop: () => { trackStopped = true; }
+      };
+
+      const mockStream = {
+        getTracks: () => [mockTrack]
+      };
+
+      return {
+        mockTrack,
+        mockStream,
+        getGetUserMediaCallCount: () => getUserMediaCallCount,
+        isTrackStopped: () => trackStopped,
+        isAudioContextClosed: () => audioContextClosed,
+        setGetUserMediaCallCount: (c) => { getUserMediaCallCount = c; },
+        setAudioContextClosed: (c) => { audioContextClosed = c; }
+      };
+    }
+
+    // TEST 1: Fallback clicked while getUserMedia is pending
+    async function testFallbackDuringGetUserMediaPending(scriptCode) {
+      let log = [];
+      let passed = false;
+      try {
+        const env = setupMockEnvironment();
+        let resolveGetUserMedia;
+        
+        navigator.mediaDevices = {
+          getUserMedia: (constraints) => {
+            env.setGetUserMediaCallCount(env.getGetUserMediaCallCount() + 1);
+            return new Promise((resolve) => {
+              resolveGetUserMedia = () => resolve(env.mockStream);
+            });
+          }
+        };
+
+        // Create AudioContext mock
+        window.AudioContext = class MockAudioContext {
+          constructor() { this.state = "running"; }
+          createAnalyser() { return { fftSize: 256, smoothingTimeConstant: 0.3, frequencyBinCount: 128 }; }
+          createMediaStreamSource() { return { connect: () => {} }; }
+          close() { env.setAudioContextClosed(true); return Promise.resolve(); }
+        };
+
+        // Execute script in this context
+        const fn = new Function(scriptCode);
+        fn();
+
+        log.push("1. Script loaded. Unlocking cake section to trigger initMicrophoneBlowDetection...");
+        
+        // Trigger cake unlock which calls initMicrophoneBlowDetection
+        const cakeWish = document.getElementById("cakeWish");
+        cakeWish.classList.remove("is-locked");
+        cakeWish.classList.add("is-locked"); // mock unlock function
+        
+        // Manually click fallback button after starting mic detection (which is pending getUserMedia)
+        // Wait 10ms
+        await new Promise(r => setTimeout(r, 10));
+        
+        // Call blowButton click (extinguishCandle) while getUserMedia is pending
+        const blowBtn = document.getElementById("blowButton");
+        log.push("2. Clicking blowButton while getUserMedia is pending...");
+        blowBtn.click();
+
+        log.push(`   - candleBlown UI updated: micStatusText = "${document.getElementById("micStatusText").textContent}"`);
+        
+        // Now resolve getUserMedia after fallback button was clicked
+        log.push("3. Resolving getUserMedia promise now...");
+        resolveGetUserMedia();
+        await new Promise(r => setTimeout(r, 50)); // let microtasks process
+
+        const statusText = document.getElementById("micStatusText").textContent;
+        const statusIcon = document.getElementById("micStatusIcon").textContent;
+        const trackStopped = env.isTrackStopped();
+
+        log.push(`4. State after getUserMedia resolved:`);
+        log.push(`   - micStatusText: "${statusText}"`);
+        log.push(`   - micStatusIcon: "${statusIcon}"`);
+        log.push(`   - micStream Track Stopped: ${trackStopped}`);
+
+        if (statusText === "¡Vela apagada! 🎉" && trackStopped === true) {
+          passed = true;
+          log.push("VERDICT: PASSED - Pending getUserMedia was properly stopped and did not overwrite blown candle UI.");
+        } else {
+          passed = false;
+          log.push(`VERDICT: FAILED - UI or track state corrupt. Text: "${statusText}", TrackStopped: ${trackStopped}`);
+        }
+      } catch (err) {
+        passed = false;
+        log.push(`ERROR: Unhandled exception during test: ${err.stack}`);
+      }
+
+      renderResult("Test 1: Fallback button clicked while getUserMedia is pending", passed, log.join("\n"));
+    }
+
+    // TEST 2: Fallback button clicked while AudioContext.resume is pending
+    async function testFallbackDuringAudioContextResumePending(scriptCode) {
+      let log = [];
+      let passed = false;
+      try {
+        const env = setupMockEnvironment();
+        let resolveAudioContextResume;
+        let createMediaStreamSourceCalled = false;
+
+        navigator.mediaDevices = {
+          getUserMedia: (constraints) => Promise.resolve(env.mockStream)
+        };
+
+        window.AudioContext = class MockAudioContext {
+          constructor() { this.state = "suspended"; }
+          resume() {
+            return new Promise((resolve) => {
+              resolveAudioContextResume = resolve;
+            });
+          }
+          createAnalyser() { return { fftSize: 256, smoothingTimeConstant: 0.3, frequencyBinCount: 128 }; }
+          createMediaStreamSource(stream) {
+            createMediaStreamSourceCalled = true;
+            if (!stream) throw new TypeError("Failed to execute 'createMediaStreamSource' on 'BaseAudioContext': parameter 1 is not of type 'MediaStream'.");
+            return { connect: () => {} };
+          }
+          close() { env.setAudioContextClosed(true); return Promise.resolve(); }
+        };
+
+        const fn = new Function(scriptCode);
+        fn();
+
+        log.push("1. Script loaded. getUserMedia will resolve immediately, but AudioContext.resume will pause.");
+        
+        // We need to trigger initMicrophoneBlowDetection. Since it's internal to script.js,
+        // let's unlock cake section or trigger event.
+        // Wait, how does script.js trigger initMicrophoneBlowDetection?
+        // Via unlockCakeSection() when 6 balloons pop, or goTo("wishes") if cakeWish is unlocked.
+        
+        // Let's trigger balloon pop for all 6 balloons to call unlockCakeSection()
+        const balloons = document.querySelectorAll(".wish-balloon");
+        balloons.forEach(b => b.click());
+
+        await new Promise(r => setTimeout(r, 20)); // wait for getUserMedia to resolve and enter AudioContext.resume()
+
+        log.push("2. getUserMedia resolved. AudioContext.resume is now pending.");
+        log.push("3. Clicking blowButton (extinguishCandle) NOW while AudioContext.resume is pending...");
+        
+        const blowBtn = document.getElementById("blowButton");
+        blowBtn.click();
+
+        log.push(`   - Post-blow UI state: micStatusText = "${document.getElementById("micStatusText").textContent}"`);
+
+        log.push("4. Now resolving AudioContext.resume promise...");
+        resolveAudioContextResume();
+        await new Promise(r => setTimeout(r, 50)); // allow microtasks to run
+
+        const statusText = document.getElementById("micStatusText").textContent;
+        const statusIcon = document.getElementById("micStatusIcon").textContent;
+
+        log.push(`5. State after AudioContext.resume resolved:`);
+        log.push(`   - micStatusText: "${statusText}"`);
+        log.push(`   - micStatusIcon: "${statusIcon}"`);
+        log.push(`   - createMediaStreamSource called: ${createMediaStreamSourceCalled}`);
+
+        if (statusText === "¡Vela apagada! 🎉" && !createMediaStreamSourceCalled) {
+          passed = true;
+          log.push("VERDICT: PASSED - AudioContext.resume pending race condition was handled cleanly.");
+        } else {
+          passed = false;
+          log.push(`VERDICT: FAILED - Bug reproduced! Post-resume execution overwrote UI or attempted stream connection after candle was blown.`);
+          log.push(`  Expected micStatusText: "¡Vela apagada! 🎉", Actual: "${statusText}"`);
+          log.push(`  createMediaStreamSource executed on closed/null stream: ${createMediaStreamSourceCalled}`);
+        }
+      } catch (err) {
+        passed = false;
+        log.push(`ERROR / EXCEPTION: ${err.message}\n${err.stack}`);
+      }
+
+      renderResult("Test 2: Fallback button clicked while AudioContext.resume is pending", passed, log.join("\n"));
+    }
+
+    // TEST 3: Re-entry - Multiple concurrent calls to initMicrophoneBlowDetection
+    async function testConcurrentInitMicrophoneCalls(scriptCode) {
+      let log = [];
+      let passed = false;
+      try {
+        const env = setupMockEnvironment();
+        let getUserMediaCalls = 0;
+
+        navigator.mediaDevices = {
+          getUserMedia: (constraints) => {
+            getUserMediaCalls++;
+            return new Promise((r) => setTimeout(() => r(env.mockStream), 50));
+          }
+        };
+
+        window.AudioContext = class MockAudioContext {
+          constructor() { this.state = "running"; }
+          createAnalyser() { return { fftSize: 256, smoothingTimeConstant: 0.3, frequencyBinCount: 128 }; }
+          createMediaStreamSource() { return { connect: () => {} }; }
+          close() { return Promise.resolve(); }
+        };
+
+        const fn = new Function(scriptCode);
+        fn();
+
+        log.push("1. Script loaded. Popping balloons to unlock cake multiple times in rapid succession...");
+
+        const balloons = document.querySelectorAll(".wish-balloon");
+        balloons.forEach(b => b.click());
+        balloons.forEach(b => b.click());
+
+        await new Promise(r => setTimeout(r, 100));
+
+        log.push(`2. total getUserMedia calls: ${getUserMediaCalls}`);
+
+        if (getUserMediaCalls === 1) {
+          passed = true;
+          log.push("VERDICT: PASSED - isMicSetupPending guard prevented duplicate getUserMedia calls.");
+        } else {
+          passed = false;
+          log.push(`VERDICT: FAILED - getUserMedia was called ${getUserMediaCalls} times.`);
+        }
+      } catch (err) {
+        passed = false;
+        log.push(`ERROR: ${err.message}`);
+      }
+
+      renderResult("Test 3: Concurrent re-entry calls during mic setup", passed, log.join("\n"));
+    }
+
+    // TEST 4: Resource Cleanup - Track stop & AudioContext close on extinguish
+    async function testResourceCleanupOnExtinguish(scriptCode) {
+      let log = [];
+      let passed = false;
+      try {
+        const env = setupMockEnvironment();
+
+        navigator.mediaDevices = {
+          getUserMedia: () => Promise.resolve(env.mockStream)
+        };
+
+        window.AudioContext = class MockAudioContext {
+          constructor() { this.state = "running"; }
+          createAnalyser() { return { fftSize: 256, smoothingTimeConstant: 0.3, frequencyBinCount: 128 }; }
+          createMediaStreamSource() { return { connect: () => {} }; }
+          close() { env.setAudioContextClosed(true); return Promise.resolve(); }
+        };
+
+        const fn = new Function(scriptCode);
+        fn();
+
+        // Unlock cake and complete mic setup
+        const balloons = document.querySelectorAll(".wish-balloon");
+        balloons.forEach(b => b.click());
+        await new Promise(r => setTimeout(r, 50)); // let mic setup finish
+
+        log.push(`1. Mic setup active. micStatusText = "${document.getElementById("micStatusText").textContent}"`);
+
+        // Click fallback button
+        document.getElementById("blowButton").click();
+
+        log.push("2. Fallback button clicked. Checking resource cleanup...");
+        log.push(`   - Stream Track stopped: ${env.isTrackStopped()}`);
+        log.push(`   - AudioContext closed: ${env.isAudioContextClosed()}`);
+
+        if (env.isTrackStopped() && env.isAudioContextClosed()) {
+          passed = true;
+          log.push("VERDICT: PASSED - Stream tracks were stopped and AudioContext was closed cleanly.");
+        } else {
+          passed = false;
+          log.push(`VERDICT: FAILED - Track stopped: ${env.isTrackStopped()}, AudioContext closed: ${env.isAudioContextClosed()}`);
+        }
+      } catch (err) {
+        passed = false;
+        log.push(`ERROR: ${err.message}`);
+      }
+
+      renderResult("Test 4: Resource cleanup (Track stop & AudioContext close) on extinguish", passed, log.join("\n"));
+    }
+
+    runEmpiricalTests();
+  </script>
+</body>
+</html>

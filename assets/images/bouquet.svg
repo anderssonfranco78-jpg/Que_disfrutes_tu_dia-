@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 560" width="100%" height="100%">
+  <defs>
+    <!-- Master Drop Shadow Filter -->
+    <filter id="naturalShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="16" stdDeviation="12" flood-color="#2a0410" flood-opacity="0.32"/>
+    </filter>
+
+    <!-- Stem Gradient -->
+    <linearGradient id="realStem" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#558b6e"/>
+      <stop offset="50%" stop-color="#38664b"/>
+      <stop offset="100%" stop-color="#1b3825"/>
+    </linearGradient>
+
+    <!-- Ribbon Gradients -->
+    <linearGradient id="satinRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8a4bf"/>
+      <stop offset="40%" stop-color="#e65c84"/>
+      <stop offset="85%" stop-color="#b32d56"/>
+      <stop offset="100%" stop-color="#731131"/>
+    </linearGradient>
+    <linearGradient id="ribbonGoldEdge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff2c4"/>
+      <stop offset="100%" stop-color="#d99f38"/>
+    </linearGradient>
+
+    <!-- Rose Gradients -->
+    <!-- Deep Red Velvet Rose -->
+    <radialGradient id="roseRedVelvet" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#f54773"/>
+      <stop offset="35%" stop-color="#c9184a"/>
+      <stop offset="75%" stop-color="#800f2f"/>
+      <stop offset="100%" stop-color="#400416"/>
+    </radialGradient>
+
+    <!-- Blush Pink Rose -->
+    <radialGradient id="roseBlushPink" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="30%" stop-color="#ffccd5"/>
+      <stop offset="70%" stop-color="#ff758f"/>
+      <stop offset="100%" stop-color="#c9184a"/>
+    </radialGradient>
+
+    <!-- Coral Peach Rose -->
+    <radialGradient id="roseCoralPeach" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fff0db"/>
+      <stop offset="40%" stop-color="#ffb4a2"/>
+      <stop offset="80%" stop-color="#e07a5f"/>
+      <stop offset="100%" stop-color="#9e2a2b"/>
+    </radialGradient>
+
+    <!-- Cream Yellow Rose -->
+    <radialGradient id="roseCreamYellow" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#ffe8a3"/>
+      <stop offset="80%" stop-color="#f4a261"/>
+      <stop offset="100%" stop-color="#b05210"/>
+    </radialGradient>
+
+    <!-- Leaf Gradients -->
+    <linearGradient id="leafDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6b9080"/>
+      <stop offset="50%" stop-color="#3a5a40"/>
+      <stop offset="100%" stop-color="#192a1d"/>
+    </linearGradient>
+    <linearGradient id="leafFresh" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a3b18a"/>
+      <stop offset="50%" stop-color="#588157"/>
+      <stop offset="100%" stop-color="#344e41"/>
+    </linearGradient>
+    <linearGradient id="eucalyptusGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c4dbaa"/>
+      <stop offset="60%" stop-color="#83a373"/>
+      <stop offset="100%" stop-color="#4d6641"/>
+    </linearGradient>
+  </defs>
+
+  <g filter="url(#naturalShadow)">
+    <!-- Stems Bundle -->
+    <g id="stemsBundle">
+      <path d="M 210 390 L 180 530" stroke="url(#realStem)" stroke-width="11" stroke-linecap="round"/>
+      <path d="M 220 390 L 205 540" stroke="url(#realStem)" stroke-width="13" stroke-linecap="round"/>
+      <path d="M 230 390 L 235 545" stroke="url(#realStem)" stroke-width="12" stroke-linecap="round"/>
+      <path d="M 240 390 L 260 535" stroke="url(#realStem)" stroke-width="10" stroke-linecap="round"/>
+      <path d="M 250 390 L 280 525" stroke="url(#realStem)" stroke-width="11" stroke-linecap="round"/>
+    </g>
+
+    <!-- Outer Leaves & Fern Foliage -->
+    <g id="foliageLeaves">
+      <!-- Left Outer Foliage -->
+      <path d="M 190 350 C 110 380, 50 320, 30 250 C 80 260, 150 300, 200 340 Z" fill="url(#leafDark)"/>
+      <path d="M 170 310 C 80 290, 40 210, 35 140 C 90 180, 140 230, 180 290 Z" fill="url(#leafFresh)"/>
+      <path d="M 190 260 C 120 180, 90 100, 105 40 C 140 90, 170 160, 200 230 Z" fill="url(#leafDark)"/>
+
+      <!-- Right Outer Foliage -->
+      <path d="M 260 350 C 340 380, 400 320, 420 250 C 370 260, 300 300, 250 340 Z" fill="url(#leafDark)"/>
+      <path d="M 280 310 C 370 290, 410 210, 415 140 C 360 180, 310 230, 270 290 Z" fill="url(#leafFresh)"/>
+      <path d="M 260 260 C 330 180, 360 100, 345 40 C 310 90, 280 160, 250 230 Z" fill="url(#leafDark)"/>
+
+      <!-- Eucalyptus Branch Left -->
+      <g fill="url(#eucalyptusGrad)" stroke="#3f5934" stroke-width="2">
+        <path d="M 140 220 Q 80 150 65 90" fill="none"/>
+        <circle cx="95" cy="165" r="14"/>
+        <circle cx="78" cy="130" r="12"/>
+        <circle cx="68" cy="95" r="9"/>
+      </g>
+      <!-- Eucalyptus Branch Right -->
+      <g fill="url(#eucalyptusGrad)" stroke="#3f5934" stroke-width="2">
+        <path d="M 310 220 Q 370 150 385 90" fill="none"/>
+        <circle cx="355" cy="165" r="14"/>
+        <circle cx="372" cy="130" r="12"/>
+        <circle cx="382" cy="95" r="9"/>
+      </g>
+    </g>
+
+    <!-- Main Flower Arrangement -->
+    <g id="mainFlowers">
+
+      <!-- Bottom Left Rose (Blush Pink) -->
+      <g transform="translate(145, 320)">
+        <circle cx="0" cy="0" r="48" fill="url(#roseBlushPink)"/>
+        <!-- Layered Petal Shading -->
+        <path d="M -35 -15 C -20 -40, 20 -40, 35 -15 C 48 15, 20 42, -15 38 C -40 32, -45 10, -35 -15 Z" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.6"/>
+        <path d="M -22 -8 C -10 -25, 12 -25, 22 -8 C 28 10, 8 26, -10 24 Z" fill="#ff4d6d" opacity="0.75"/>
+        <circle cx="0" cy="-2" r="10" fill="#ffffff"/>
+      </g>
+
+      <!-- Bottom Right Rose (Coral Peach) -->
+      <g transform="translate(305, 310)">
+        <circle cx="0" cy="0" r="50" fill="url(#roseCoralPeach)"/>
+        <path d="M -36 -14 C -20 -42, 20 -42, 36 -14 C 48 16, 18 44, -16 40 C -42 34, -46 10, -36 -14 Z" fill="none" stroke="#fff" stroke-width="3" opacity="0.6"/>
+        <path d="M -22 -8 C -10 -26, 12 -26, 22 -8 C 28 12, 8 26, -10 24 Z" fill="#e05638" opacity="0.8"/>
+        <circle cx="0" cy="-2" r="9" fill="#fff5eb"/>
+      </g>
+
+      <!-- Top Left Rose (Cream Yellow) -->
+      <g transform="translate(155, 190)">
+        <circle cx="0" cy="0" r="52" fill="url(#roseCreamYellow)"/>
+        <path d="M -38 -15 C -20 -45, 20 -45, 38 -15 C 50 16, 20 45, -18 42 Z" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.7"/>
+        <path d="M -24 -8 C -10 -26, 12 -26, 24 -8 C 30 12, 10 26, -10 24 Z" fill="#e76f51" opacity="0.75"/>
+        <circle cx="0" cy="-2" r="10" fill="#fff"/>
+      </g>
+
+      <!-- Top Right Rose (Blush Pink) -->
+      <g transform="translate(295, 195)">
+        <circle cx="0" cy="0" r="48" fill="url(#roseBlushPink)"/>
+        <path d="M -34 -12 C -18 -38, 18 -38, 34 -12 C 45 15, 15 38, -15 35 Z" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.7"/>
+        <path d="M -20 -6 C -8 -22, 10 -22, 20 -6 C 24 10, 5 22, -10 20 Z" fill="#c9184a"/>
+        <circle cx="0" cy="-2" r="8" fill="#fff"/>
+      </g>
+
+      <!-- Centerpiece Large Deep Red Velvet Rose -->
+      <g transform="translate(225, 260)">
+        <circle cx="0" cy="0" r="62" fill="url(#roseRedVelvet)"/>
+        <!-- Intricate Petal Rims -->
+        <path d="M -48 -18 C -28 -52, 28 -52, 48 -18 C 60 22, 26 55, -22 52 C -52 45, -58 12, -48 -18 Z" fill="none" stroke="#ff758f" stroke-width="3.5" opacity="0.65"/>
+        <path d="M -34 -12 C -18 -36, 18 -36, 34 -12 C 44 14, 18 36, -14 34 C -34 30, -40 8, -34 -12 Z" fill="#ff4d6d" opacity="0.75"/>
+        <path d="M -20 -6 C -10 -22, 10 -22, 20 -6 C 24 10, 8 22, -8 20 Z" fill="#ffffff" opacity="0.9"/>
+        <circle cx="0" cy="-2" r="7" fill="#ffffff"/>
+      </g>
+
+      <!-- Top Peak Rose (Coral Peach) -->
+      <g transform="translate(225, 135)">
+        <circle cx="0" cy="0" r="45" fill="url(#roseCoralPeach)"/>
+        <path d="M -30 -10 C -15 -32, 15 -32, 30 -10 C 38 12, 14 32, -14 30 Z" fill="none" stroke="#fff" stroke-width="2.5" opacity="0.65"/>
+        <path d="M -18 -5 C -8 -18, 8 -18, 18 -5 C 22 8, 5 18, -8 16 Z" fill="#d94e34"/>
+      </g>
+
+      <!-- Baby's Breath / Gypsophila Small White Flowers -->
+      <g id="gypsophila">
+        <!-- Cluster Left -->
+        <g fill="#ffffff" opacity="0.95" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.15))">
+          <circle cx="115" cy="250" r="6"/><circle cx="102" cy="240" r="5"/><circle cx="122" cy="235" r="5"/>
+          <circle cx="108" cy="262" r="5.5"/><circle cx="95" cy="255" r="4"/>
+          <circle cx="115" cy="250" r="2.5" fill="#f4a261"/>
+        </g>
+        <!-- Cluster Right -->
+        <g fill="#ffffff" opacity="0.95" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.15))">
+          <circle cx="335" cy="260" r="6"/><circle cx="348" cy="250" r="5"/><circle cx="328" cy="245" r="5"/>
+          <circle cx="342" cy="272" r="5.5"/><circle cx="355" cy="265" r="4"/>
+          <circle cx="335" cy="260" r="2.5" fill="#f4a261"/>
+        </g>
+        <!-- Cluster Top -->
+        <g fill="#ffffff" opacity="0.95" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.15))">
+          <circle cx="180" cy="100" r="5"/><circle cx="192" cy="92" r="4.5"/><circle cx="270" cy="105" r="5"/>
+          <circle cx="282" cy="95" r="4"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- Luxurious Satin Ribbon Bow -->
+    <g id="satinRibbonBow">
+      <!-- Ribbon Tails -->
+      <path d="M 210 400 Q 170 460 145 520 Q 165 505 185 525 Q 210 470 220 405 Z" fill="url(#satinRibbon)"/>
+      <path d="M 240 400 Q 280 460 305 520 Q 285 505 265 525 Q 240 470 230 405 Z" fill="url(#satinRibbon)"/>
+
+      <!-- Ribbon Loops -->
+      <path d="M 225 390 C 160 360, 110 420, 205 410 Z" fill="url(#satinRibbon)"/>
+      <path d="M 225 390 C 290 360, 340 420, 245 410 Z" fill="url(#satinRibbon)"/>
+      <!-- Inner Loop Highlights -->
+      <path d="M 220 387 C 175 368, 140 405, 200 402 Z" fill="#ffb4a2" opacity="0.5"/>
+      <path d="M 230 387 C 275 368, 310 405, 250 402 Z" fill="#ffb4a2" opacity="0.5"/>
+
+      <!-- Knot -->
+      <ellipse cx="225" cy="395" rx="16" ry="12" fill="url(#ribbonGoldEdge)"/>
+      <ellipse cx="225" cy="395" rx="12" ry="8" fill="#a4133c"/>
+    </g>
+
+    <!-- Golden Magic Sparkles -->
+    <g fill="#ffe066" opacity="0.9">
+      <path d="M 85 210 Q 85 200 75 200 Q 85 200 85 190 Q 85 200 95 200 Q 85 200 85 210 Z"/>
+      <path d="M 365 210 Q 365 200 355 200 Q 365 200 365 190 Q 365 200 375 200 Q 365 200 365 210 Z"/>
+      <path d="M 225 75 Q 225 66 216 66 Q 225 66 225 57 Q 225 66 234 66 Q 225 66 225 75 Z"/>
+      <circle cx="160" cy="115" r="3"/>
+      <circle cx="290" cy="110" r="3"/>
+      <circle cx="110" cy="300" r="2.5"/>
+      <circle cx="345" cy="310" r="2.5"/>
+    </g>
+  </g>
+</svg>
