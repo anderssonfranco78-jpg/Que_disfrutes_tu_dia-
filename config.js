@@ -1,9 +1,9 @@
 /* Edita únicamente los valores de este archivo para personalizar la sorpresa. */
 window.SURPRISE_CONFIG = {
-  personName: "Lesly",
-  greeting: "¡Feliz cumpleaños, Lesly!",
+  personName: "Leslie",
+  greeting: "¡Feliz cumpleaños, Leslie!",
   mainMessage: "Espero que este día esté lleno de cosas bonitas. ¡Feliz cumpleaños!",
-  specialDate: "1 de agosto de 2026",
+  specialDate: "4 de agosto de 2026",
   letter: `Espero que hoy la pases increíble, rodeada de las personas que quieres y con muchos motivos para sonreír.
 
 Eres de esas personas con un corazón noble, de las que defienden lo justo y cuidan a quienes quieren sin esperar nada a cambio — y eso no pasa desapercibido.
