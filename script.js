@@ -41,17 +41,7 @@
   let audioEnergy = 0;
   let renderedEnergy = -1;
 
-  let micStream = null;
-  let micAudioContext = null;
-  let micAnalyser = null;
-  let micDataArray = null;
-  let micFrameId = 0;
-  let isMicSetupPending = false;
   let candleBlown = false;
-  let blowConsecutiveFrames = 0;
-  let speechRecognizer = null;
-  const BLOW_THRESHOLD = 115;
-  const REQUIRED_BLOW_FRAMES = 6;
   let rainEndTime = 0;
 
   function applyConfig() {
@@ -426,8 +416,6 @@
       wishesScene.classList.add("has-unlocked-cake");
     }
 
-    initMicrophoneBlowDetection();
-
     setTimeout(() => {
       cakeWish.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
       launchConfetti(); // Celebration burst when cake unlocks
@@ -448,154 +436,9 @@
     else wishModal.removeAttribute("open");
   }
 
-  async function initMicrophoneBlowDetection() {
-    if (candleBlown || micStream || isMicSetupPending) return;
-
-    const micStatusIcon = document.getElementById("micStatusIcon");
-    const micStatusText = document.getElementById("micStatusText");
-    const micStatus = document.getElementById("micStatus");
-
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setMicFallbackState("Sopla con el botón 💨 (Micrófono no disponible)");
-      return;
-    }
-
-    isMicSetupPending = true;
-    try {
-      micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-      if (candleBlown) {
-        if (micStream) micStream.getTracks().forEach(track => track.stop());
-        micStream = null;
-        return;
-      }
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      micAudioContext = new AudioContextClass();
-      if (micAudioContext.state === "suspended") {
-        await micAudioContext.resume();
-        if (candleBlown) return;
-      }
-      micAnalyser = micAudioContext.createAnalyser();
-      micAnalyser.fftSize = 256;
-      micAnalyser.smoothingTimeConstant = 0.3;
-
-      const micSource = micAudioContext.createMediaStreamSource(micStream);
-      micSource.connect(micAnalyser);
-      micDataArray = new Uint8Array(micAnalyser.frequencyBinCount);
-
-      // Web Speech Recognition for phrase "Feliz Cumpleaños"
-      const SpeechRecognitionClass = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SpeechRecognitionClass && !speechRecognizer) {
-        try {
-          speechRecognizer = new SpeechRecognitionClass();
-          speechRecognizer.lang = "es-ES";
-          speechRecognizer.continuous = true;
-          speechRecognizer.interimResults = true;
-          speechRecognizer.onresult = (event) => {
-            if (candleBlown) return;
-            for (let i = event.resultIndex; i < event.results.length; i++) {
-              const transcript = event.results[i][0].transcript.toLowerCase();
-              if (transcript.includes("feliz") || transcript.includes("cumple") || transcript.includes("felicidades") || transcript.includes("cumpleaños")) {
-                extinguishCandle("speech");
-                if (speechRecognizer) {
-                  try { speechRecognizer.stop(); } catch (e) {}
-                }
-                break;
-              }
-            }
-          };
-          speechRecognizer.start();
-        } catch (e) {
-          console.warn("Speech recognition error:", e);
-        }
-      }
-
-      if (micStatus) {
-        micStatus.classList.remove("is-denied");
-        micStatus.classList.add("is-listening");
-      }
-      if (micStatusIcon) micStatusIcon.textContent = "🎙️";
-      if (micStatusText) micStatusText.innerHTML = '¡Escuchando! Di <strong>"¡Feliz Cumpleaños!"</strong> 🗣️ o sopla fuerte al micrófono 💨';
-
-      const micBtn = document.getElementById("micActivateButton");
-      if (micBtn) {
-        micBtn.disabled = true;
-        micBtn.textContent = "Micrófono activo 🎙️";
-      }
-
-      startMicAnalysisLoop();
-    } catch (err) {
-      console.warn("Microphone access denied or failed:", err);
-      if (micStream) {
-        micStream.getTracks().forEach(t => t.stop());
-        micStream = null;
-      }
-      setMicFallbackState("Sopla con el botón 💨");
-    } finally {
-      isMicSetupPending = false;
-    }
-  }
-
-  function setMicFallbackState(message) {
-    if (candleBlown) return;
-
-    const micStatus = document.getElementById("micStatus");
-    const micStatusText = document.getElementById("micStatusText");
-    const micStatusIcon = document.getElementById("micStatusIcon");
-
-    if (micStatus) {
-      micStatus.classList.remove("is-listening");
-      micStatus.classList.add("is-denied");
-    }
-    if (micStatusText) micStatusText.textContent = message;
-    if (micStatusIcon) micStatusIcon.textContent = "💨";
-  }
-
-  function startMicAnalysisLoop() {
-    if (candleBlown || !micAnalyser || !micDataArray) return;
-
-    micAnalyser.getByteFrequencyData(micDataArray);
-
-    let sum = 0;
-    const sampleBins = Math.min(25, micDataArray.length);
-    for (let i = 1; i < sampleBins; i++) {
-      sum += micDataArray[i];
-    }
-    const avgEnergy = sum / Math.max(1, sampleBins - 1);
-
-    if (avgEnergy > BLOW_THRESHOLD) {
-      blowConsecutiveFrames++;
-      if (blowConsecutiveFrames >= REQUIRED_BLOW_FRAMES) {
-        extinguishCandle("mic");
-        return;
-      }
-    } else {
-      blowConsecutiveFrames = Math.max(0, blowConsecutiveFrames - 1);
-    }
-
-    micFrameId = requestAnimationFrame(startMicAnalysisLoop);
-  }
-
-  function extinguishCandle(source = "button") {
+  function extinguishCandle() {
     if (candleBlown) return;
     candleBlown = true;
-
-    if (speechRecognizer) {
-      try { speechRecognizer.stop(); } catch (e) {}
-      speechRecognizer = null;
-    }
-
-    // Clean up audio stream tracks & cancel animation frame loop
-    if (micFrameId) {
-      cancelAnimationFrame(micFrameId);
-      micFrameId = 0;
-    }
-    if (micStream) {
-      micStream.getTracks().forEach(track => track.stop());
-      micStream = null;
-    }
-    if (micAudioContext && micAudioContext.state !== "closed") {
-      micAudioContext.close().catch(() => {});
-    }
 
     // Disable fallback buttons & update status text
     const blowBtn = document.getElementById("blowButton");
@@ -603,21 +446,10 @@
       blowBtn.disabled = true;
       blowBtn.textContent = "¡Deseo pedido! ✨";
     }
-    const micBtn = document.getElementById("micActivateButton");
-    if (micBtn) {
-      micBtn.disabled = true;
-      micBtn.textContent = "Micrófono activo 🎙️";
-    }
 
     const micStatusText = document.getElementById("micStatusText");
-    const micStatusIcon = document.getElementById("micStatusIcon");
-    const micStatus = document.getElementById("micStatus");
-    if (micStatus) micStatus.classList.remove("is-listening", "is-denied");
-    if (micStatusIcon) micStatusIcon.textContent = "✨";
     if (micStatusText) {
-      if (source === "speech") micStatusText.textContent = '¡Dijiste "¡Feliz Cumpleaños!"! 🎉';
-      else if (source === "mic") micStatusText.textContent = "¡Soplaste la vela! 🎉";
-      else micStatusText.textContent = "¡Vela apagada! 🎉";
+      micStatusText.textContent = "¡Vela apagada! 🎉";
     }
 
     // Candle extinguish & ember cooldown
@@ -656,7 +488,7 @@
   }
 
   function blowCandle() {
-    extinguishCandle("button");
+    extinguishCandle();
   }
 
   function launchConfettiRain(options = {}) {
@@ -855,23 +687,6 @@
   function resetSurpriseState() {
     document.getElementById("startButton")?.classList.remove("is-opening");
     candleBlown = false;
-    blowConsecutiveFrames = 0;
-
-    if (speechRecognizer) {
-      try { speechRecognizer.stop(); } catch (e) {}
-      speechRecognizer = null;
-    }
-    if (micFrameId) {
-      cancelAnimationFrame(micFrameId);
-      micFrameId = 0;
-    }
-    if (micStream) {
-      micStream.getTracks().forEach(track => track.stop());
-      micStream = null;
-    }
-    if (micAudioContext && micAudioContext.state !== "closed") {
-      micAudioContext.close().catch(() => {});
-    }
 
     if (app) app.classList.remove("is-lights-off");
 
@@ -945,7 +760,6 @@
   document.getElementById("startButton").addEventListener("click", startExperience);
   soundButton.addEventListener("click", toggleMusic);
   document.getElementById("blowButton").addEventListener("click", blowCandle);
-  document.getElementById("micActivateButton")?.addEventListener("click", () => initMicrophoneBlowDetection());
   document.getElementById("cakeReturnButton")?.addEventListener("click", () => {
     resetSurpriseState();
     goTo("menu");
