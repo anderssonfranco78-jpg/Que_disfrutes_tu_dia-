@@ -133,12 +133,10 @@
     playMusic();
     
     if (config.ntfyTopic) {
-      fetch(`https://ntfy.sh/${config.ntfyTopic}`, {
+      const topicUrl = `https://ntfy.sh/${config.ntfyTopic}?title=${encodeURIComponent('¡Sorpresa iniciada! ✨')}`;
+      fetch(topicUrl, {
         method: 'POST',
-        body: `¡${config.personName || 'Alguien'} acaba de abrir la carta y está viendo tu sorpresa! 💌`,
-        headers: {
-          'Title': '¡Sorpresa iniciada! ✨'
-        }
+        body: `¡${config.personName || 'Alguien'} acaba de abrir la carta y está viendo tu sorpresa! 💌`
       }).catch(err => console.warn("Error sending ntfy notification:", err));
     }
 
