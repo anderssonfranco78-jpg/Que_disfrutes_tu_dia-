@@ -11,7 +11,7 @@ Eres de esas personas con un corazón noble, de las que defienden lo justo y cui
 Que este nuevo año te traiga la calma de una tarde de playa, momentos que valgan la pena recordar, y que sigas confiando en todo lo capaz que eres, pase lo que pase.
 
 ¡Feliz cumpleaños!`,
-  signature: "Con cariño,",
+  signature: "De alguien que te desea lo mejor...",
   flowerNotes: [
     "Algo pequeño, con buena intención",
     "Un gesto simple, nada más",
