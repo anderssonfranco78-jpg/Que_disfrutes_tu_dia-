@@ -11,7 +11,8 @@
   const wishArena = document.getElementById("wishArena");
   const wishModal = document.getElementById("wishModal");
   const wishElements = [...document.querySelectorAll(".wish-balloon")];
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isMobile = window.innerWidth < 768 || /Mobi|Android/i.test(navigator.userAgent);
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches || isMobile;
 
   const wishMessages = [
     "Que este nuevo año te sorprenda con más razones para sonreír.",
