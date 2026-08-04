@@ -747,6 +747,9 @@
     });
   }
 
+  document.getElementById("volumeOkButton")?.addEventListener("click", () => {
+    document.getElementById("volumeOverlay")?.classList.add("is-hidden");
+  });
   document.getElementById("startButton").addEventListener("click", startExperience);
   soundButton.addEventListener("click", toggleMusic);
   document.getElementById("blowButton").addEventListener("click", blowCandle);
