@@ -147,28 +147,10 @@
   }
 
   function setupAudioAnalysis() {
-    if (audioAnalysisAttempted) return;
-    audioAnalysisAttempted = true;
-    
-    // El protocolo file:// bloquea Web Audio API por CORS y silencia el <audio>
-    if (window.location.protocol === "file:") return;
-
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-
-    try {
-      audioContext = new AudioContextClass();
-      analyser = audioContext.createAnalyser();
-      analyser.fftSize = 64;
-      analyser.smoothingTimeConstant = 0.82;
-      frequencyData = new Uint8Array(analyser.frequencyBinCount);
-      audioSource = audioContext.createMediaElementSource(music);
-      audioSource.connect(analyser);
-      analyser.connect(audioContext.destination);
-    } catch {
-      analyser = null;
-      frequencyData = null;
-    }
+    // Desactivado a propósito: en muchos celulares, enrutar el audio a través de 
+    // AudioContext causa tartamudeos ("como disco rayado") cuando el procesador 
+    // está ocupado renderizando animaciones pesadas (ej. confeti).
+    return;
   }
 
   function playMusic() {
