@@ -12,7 +12,8 @@
   const wishModal = document.getElementById("wishModal");
   const wishElements = [...document.querySelectorAll(".wish-balloon")];
   const isMobile = window.innerWidth < 768 || /Mobi|Android/i.test(navigator.userAgent);
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches || isMobile;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduceParticles = reduceMotion || isMobile;
 
   const wishMessages = [
     "Que este nuevo año te sorprenda con más razones para sonreír.",
@@ -245,7 +246,7 @@
     const container = document.getElementById("ambientStars");
     if (!container) return;
     container.innerHTML = "";
-    const count = reduceMotion ? 6 : 16;
+    const count = reduceParticles ? 6 : 16;
     const starSymbols = ["✦", "✨", "★", "✧"];
     for (let index = 0; index < count; index += 1) {
       const star = document.createElement("i");
@@ -505,12 +506,12 @@
     const durationMs = options.durationMs || 5500;
     rainEndTime = Date.now() + durationMs;
     launchConfetti(null, null, {
-      count: reduceMotion ? 40 : 120,
+      count: reduceParticles ? 25 : 80,
       colors: ["#ffd700", "#f4bfd0", "#741a32", "#d7a65d", "#ffffff", "#c7bfd4", "#fadb7f"]
     });
   }
 
-  function launchConfetti(originX, originY, options = {}) {
+  function launchConfetti(x = null, y = null, options = {}) {
     const canvas = document.getElementById("confetti");
     const context = canvas.getContext("2d");
     if (!context) return;
@@ -526,11 +527,11 @@
 
     const defaultColors = ["#f3bdc9", "#8d1538", "#d7a65d", "#fff3f6", "#c7bfd4", "#ffd700"];
     const colors = options.colors || defaultColors;
-    const isExplosion = typeof originX === "number" && typeof originY === "number";
+    const isExplosion = x !== null && y !== null;
 
-    const targetX = isExplosion ? originX : innerWidth / 2;
-    const targetY = isExplosion ? originY : innerHeight * 0.66;
-    const count = options.count || (reduceMotion ? (isExplosion ? 25 : 36) : (isExplosion ? 55 : 105));
+    const targetX = isExplosion ? x : innerWidth / 2;
+    const targetY = isExplosion ? y : innerHeight * 0.66;
+    const count = options.count || (reduceParticles ? (isExplosion ? 25 : 36) : (isExplosion ? 55 : 105));
     const shapes = ["rect", "circle", "heart"];
 
     const newPieces = Array.from({ length: count }, () => {
@@ -566,11 +567,12 @@
         context.clearRect(0, 0, innerWidth, innerHeight);
         const beatScale = 1 + Math.min(0.12, audioEnergy * 0.12);
         const now = Date.now();
+        const isRaining = now < rainEndTime;
 
         // Continuous top-spawning emitter during active rain window (5.5s)
-        if (now < rainEndTime) {
-          const maxCap = reduceMotion ? 80 : 450;
-          const spawnCount = reduceMotion ? 2 : 7;
+        if (isRaining) {
+          const maxCap = reduceParticles ? 60 : 250;
+          const spawnCount = reduceParticles ? 2 : 5;
           if (activeConfettiPieces.length < maxCap) {
             for (let k = 0; k < spawnCount; k++) {
               activeConfettiPieces.push({
