@@ -19,6 +19,7 @@ Que este nuevo año te traiga la calma de una tarde de playa, momentos que valga
     "Que lo disfrutes muchísimo"
   ],
   song: "playita-y-sol.mp3",
+  ntfyTopic: "sorpresa_leslie_andersson_2026",
   colors: {
     wine: "#741a32",
     wineDark: "#4b0e22",

@@ -131,6 +131,17 @@
     document.getElementById("startButton").classList.add("is-opening");
     musicWanted = true;
     playMusic();
+    
+    if (config.ntfyTopic) {
+      fetch(`https://ntfy.sh/${config.ntfyTopic}`, {
+        method: 'POST',
+        body: `¡${config.personName || 'Alguien'} acaba de abrir la carta y está viendo tu sorpresa! 💌`,
+        headers: {
+          'Title': '¡Sorpresa iniciada! ✨'
+        }
+      }).catch(err => console.warn("Error sending ntfy notification:", err));
+    }
+
     await wait(reduceMotion ? 40 : 700);
     goTo("menu");
   }
