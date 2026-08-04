@@ -700,18 +700,8 @@
       blowBtn.disabled = false;
       blowBtn.textContent = "Soplar vela 💨";
     }
-    const micBtn = document.getElementById("micActivateButton");
-    if (micBtn) {
-      micBtn.disabled = false;
-      micBtn.textContent = "Usar micrófono 🎙️";
-    }
-
-    const micStatus = document.getElementById("micStatus");
     const micStatusText = document.getElementById("micStatusText");
-    const micStatusIcon = document.getElementById("micStatusIcon");
-    if (micStatus) micStatus.classList.remove("is-listening", "is-denied");
-    if (micStatusIcon) micStatusIcon.textContent = "🎙️";
-    if (micStatusText) micStatusText.innerHTML = 'Di <strong>"¡Feliz Cumpleaños!"</strong> 🗣️ o usa el micrófono';
+    if (micStatusText) micStatusText.textContent = 'Pide un deseo y presiona el botón para soplar la vela ✨';
 
     const fulfilledMessage = document.getElementById("wishFulfilled");
     if (fulfilledMessage) {
